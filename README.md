@@ -19,11 +19,26 @@ flowchart LR
 cp .env.example .env            # non-secret settings
 bash scripts/make-secrets.sh    # creates secrets/db_password.txt (git-ignored)
 docker compose up -d --build --wait
-curl http://127.0.0.1:8000/health/db
-curl -X POST http://127.0.0.1:8000/notes -H 'content-type: application/json' -d '{"text":"hi"}'
-curl http://127.0.0.1:8000/notes
+uv run todo-api db              # is the API connected to Postgres?
+uv run todo-api add "buy milk"  # store a note
+uv run todo-api list            # show notes
 docker compose down             # add -v to also delete the database volume
 ```
+
+## Command line
+
+`uv run todo-api <command>` calls the running API, so you don't need curl.
+
+| Command | What it does |
+|---|---|
+| `health` | Prints `ok` when the API is up |
+| `db` | Prints `ok` when the API can query Postgres |
+| `add "text"` | Stores a note and prints `added note <id>` |
+| `list` | Prints `id`, time and text, tab-separated, one note per line |
+
+The URL defaults to `http://127.0.0.1:8000`. Change it with `--url` or the `TODO_API_URL`
+environment variable (for example when you change `APP_PORT`). On a network or HTTP error the
+CLI prints `error: ...` to stderr and exits with code 1.
 
 ## Routes
 
@@ -48,6 +63,7 @@ they never touch your own containers or `secrets/`. They check that:
 - both containers become healthy,
 - the API answers and reaches Postgres,
 - a note posted to the API is stored in Postgres and read back, and survives an API restart,
+- the CLI can add and list a note through the running stack,
 - the database port is not published,
 - the password is not in `docker compose config` or `docker inspect`, and is mounted as a file.
 

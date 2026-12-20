@@ -16,6 +16,8 @@ from pathlib import Path
 import httpx
 import pytest
 
+from todo_api.cli import main as cli_main
+
 pytestmark = pytest.mark.integration
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -150,3 +152,14 @@ def test_the_password_is_not_in_the_compose_config_or_the_container_env(stack: S
 def test_the_secret_is_mounted_as_a_file_in_the_api_container(stack: Stack) -> None:
     result = stack.compose("exec", "-T", "api", "cat", "/run/secrets/db_password")
     assert result.stdout == FAKE_PASSWORD
+
+
+def test_the_cli_adds_and_lists_a_note_through_the_real_stack(
+    stack: Stack, capsys: pytest.CaptureFixture[str]
+) -> None:
+    text = f"from-the-cli-{secrets.token_hex(4)}"
+    assert cli_main(["--url", stack.base_url, "db"]) == 0
+    assert cli_main(["--url", stack.base_url, "add", text]) == 0
+    capsys.readouterr()
+    assert cli_main(["--url", stack.base_url, "list"]) == 0
+    assert text in capsys.readouterr().out
