@@ -1,22 +1,22 @@
 """Command-line client for the notes API. Run with: uv run todo-api --help."""
 
 import argparse
-import os
 import sys
 from collections.abc import Sequence
 
 import httpx2
 
-DEFAULT_URL = "http://127.0.0.1:8000"
+from todo_api.settings import CliSettings
 
 
 def build_parser() -> argparse.ArgumentParser:
     """Build the argument parser: a global --url and four subcommands."""
+    default_url = CliSettings().url
     parser = argparse.ArgumentParser(prog="todo-api", description="Talk to the notes API.")
     parser.add_argument(
         "--url",
-        default=os.environ.get("TODO_API_URL", DEFAULT_URL),
-        help=f"API base URL (env TODO_API_URL, default {DEFAULT_URL})",
+        default=default_url,
+        help=f"API base URL (env TODO_API_URL, default {default_url})",
     )
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("health", help="check that the API is up")

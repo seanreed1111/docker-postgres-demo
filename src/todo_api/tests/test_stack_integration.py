@@ -5,7 +5,6 @@ contain FAKEFAKEFAKE, so it never touches your dev containers, volume or secrets
 """
 
 import json
-import os
 import secrets
 import shutil
 import socket
@@ -33,18 +32,17 @@ def _free_port() -> int:
 class Stack:
     """A running compose project, driven through the docker CLI."""
 
-    def __init__(self, project: str, env: dict[str, str], port: int) -> None:
+    def __init__(self, project: str, env_file: Path, port: int) -> None:
         self.project = project
-        self.env = env
+        self.env_file = env_file
         self.base_url = f"http://127.0.0.1:{port}"
 
     def compose(
         self, *args: str, check: bool = True, timeout: int = 900
     ) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
-            ["docker", "compose", "-p", self.project, *args],
+            ["docker", "compose", "-p", self.project, "--env-file", str(self.env_file), *args],
             cwd=PROJECT_ROOT,
-            env=self.env,
             capture_output=True,
             text=True,
             check=check,
@@ -63,14 +61,13 @@ def stack(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Stack]:
     password_file.chmod(0o644)
 
     port = _free_port()
-    env = {
-        **os.environ,
-        "SECRETS_DIR": str(secrets_dir),
-        "POSTGRES_DB": "todo_test",
-        "POSTGRES_USER": "todo_test",
-        "APP_PORT": str(port),
-    }
-    running = Stack(f"todo-api-test-{secrets.token_hex(3)}", env, port)
+    # Settings reach compose through an env file, so the test never reads os.environ.
+    env_file = secrets_dir / "compose.env"
+    env_file.write_text(
+        f"SECRETS_DIR={secrets_dir}\nPOSTGRES_DB=todo_test\nPOSTGRES_USER=todo_test\nAPP_PORT={port}\n",
+        encoding="utf-8",
+    )
+    running = Stack(f"todo-api-test-{secrets.token_hex(3)}", env_file, port)
     try:
         up = running.compose("up", "-d", "--build", "--wait", check=False)
         if up.returncode != 0:

@@ -11,6 +11,14 @@ def read_secret(path: Path) -> SecretStr:
     return SecretStr(path.read_text(encoding="utf-8").strip())
 
 
+class CliSettings(BaseSettings):
+    """Settings for the command-line client. Each field reads the env var TODO_API_<FIELD_NAME>."""
+
+    model_config = SettingsConfigDict(env_prefix="TODO_API_", extra="ignore")
+
+    url: str = "http://127.0.0.1:8000"
+
+
 class Settings(BaseSettings):
     """Settings for the API. Each field reads the env var APP_<FIELD_NAME>."""
 

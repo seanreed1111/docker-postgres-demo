@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from todo_api.settings import Settings, read_secret
+from todo_api.settings import CliSettings, Settings, read_secret
 
 
 def test_read_secret_strips_the_trailing_newline(tmp_path: Path) -> None:
@@ -29,3 +29,12 @@ def test_settings_read_app_prefixed_env_vars(monkeypatch: pytest.MonkeyPatch) ->
     settings = Settings()
     assert settings.database_host == "elsewhere"
     assert settings.database_password_file == Path("/tmp/some-secret")  # noqa: S108
+
+
+def test_cli_url_defaults_to_the_local_api() -> None:
+    assert CliSettings().url == "http://127.0.0.1:8000"
+
+
+def test_cli_url_reads_todo_api_url(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("TODO_API_URL", "http://example.test:9000")
+    assert CliSettings().url == "http://example.test:9000"
