@@ -1,0 +1,75 @@
+name: todo-api
+
+services:
+  api:
+    build:
+      context: .
+      target: api
+    environment:
+      APP_SHOWS_API_DOCS: ${APP_SHOWS_API_DOCS:-false}
+      APP_DATABASE_HOST: db
+      APP_DATABASE_NAME: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+      APP_DATABASE_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      APP_DATABASE_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    user: "10001:10001"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    restart: unless-stopped
+
+  db:
+    image: postgres:18.7-trixie
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
+    restart: unless-stopped
+
+secrets:
+  db_password:
+    # SECRETS_DIR lets the integration tests point at throwaway FAKEFAKEFAKE secrets.
+    file: ${SECRETS_DIR:-./secrets}/db_password.txt
+
+volumes:
+  db-data:
