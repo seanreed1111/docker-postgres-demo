@@ -25,6 +25,13 @@ uv run todo-api list            # show notes
 docker compose down             # add -v to also delete the database volume
 ```
 
+## Make targets
+
+`make help` lists them. The common ones: `make setup` (first-time `.env`, secrets and venv),
+`make up` / `make down` (start and stop the stack), `make destroy` (also delete the database
+volume), `make logs`, `make test-unit` (no Docker), `make test` (everything) and `make check`
+(format, lint, type check and tests).
+
 ## Command line
 
 `uv run todo-api <command>` calls the running API, so you don't need curl.
