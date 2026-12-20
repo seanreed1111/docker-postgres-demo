@@ -13,7 +13,7 @@ import subprocess
 from collections.abc import Iterator
 from pathlib import Path
 
-import httpx
+import httpx2
 import pytest
 
 from todo_api.cli import main as cli_main
@@ -82,8 +82,8 @@ def stack(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Stack]:
 
 
 @pytest.fixture
-def client(stack: Stack) -> Iterator[httpx.Client]:
-    with httpx.Client(base_url=stack.base_url, timeout=10) as http:
+def client(stack: Stack) -> Iterator[httpx2.Client]:
+    with httpx2.Client(base_url=stack.base_url, timeout=10) as http:
         yield http
 
 
@@ -93,19 +93,19 @@ def test_both_containers_are_healthy(stack: Stack) -> None:
     assert states == {"api": "healthy", "db": "healthy"}
 
 
-def test_api_health_route_answers(client: httpx.Client) -> None:
+def test_api_health_route_answers(client: httpx2.Client) -> None:
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
 
 
-def test_api_reaches_postgres(client: httpx.Client) -> None:
+def test_api_reaches_postgres(client: httpx2.Client) -> None:
     response = client.get("/health/db")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
 
 
-def test_a_note_is_stored_in_postgres_and_read_back(client: httpx.Client) -> None:
+def test_a_note_is_stored_in_postgres_and_read_back(client: httpx2.Client) -> None:
     created = client.post("/notes", json={"text": "hello from the test"})
     assert created.status_code == 201
     note = created.json()
@@ -115,7 +115,7 @@ def test_a_note_is_stored_in_postgres_and_read_back(client: httpx.Client) -> Non
     assert note in listed.json()
 
 
-def test_notes_survive_an_api_restart(stack: Stack, client: httpx.Client) -> None:
+def test_notes_survive_an_api_restart(stack: Stack, client: httpx2.Client) -> None:
     text = f"persisted-{secrets.token_hex(4)}"
     assert client.post("/notes", json={"text": text}).status_code == 201
     stack.compose("restart", "api")
@@ -124,7 +124,7 @@ def test_notes_survive_an_api_restart(stack: Stack, client: httpx.Client) -> Non
     assert text in texts
 
 
-def test_empty_note_is_rejected(client: httpx.Client) -> None:
+def test_empty_note_is_rejected(client: httpx2.Client) -> None:
     assert client.post("/notes", json={"text": ""}).status_code == 422
 
 

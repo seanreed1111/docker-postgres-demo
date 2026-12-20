@@ -5,7 +5,7 @@ import os
 import sys
 from collections.abc import Sequence
 
-import httpx
+import httpx2
 
 DEFAULT_URL = "http://127.0.0.1:8000"
 
@@ -36,7 +36,7 @@ def _fail(message: str) -> int:
     return 1
 
 
-def _dispatch(client: httpx.Client, args: argparse.Namespace) -> None:
+def _dispatch(client: httpx2.Client, args: argparse.Namespace) -> None:
     """Call the endpoint for the chosen command and print the result."""
     if args.command == "health":
         _write(client.get("/health").raise_for_status().json()["status"])
@@ -56,13 +56,13 @@ def _dispatch(client: httpx.Client, args: argparse.Namespace) -> None:
 def main(
     argv: Sequence[str] | None = None,
     *,
-    transport: httpx.BaseTransport | None = None,
+    transport: httpx2.BaseTransport | None = None,
 ) -> int:
     """Run the CLI and return the exit code: 0 on success, 1 on any API or network error.
 
     Args:
         argv: Arguments without the program name; None means sys.argv.
-        transport: A custom httpx transport, so tests can fake the server.
+        transport: A custom httpx2 transport, so tests can fake the server.
 
     Returns:
         The process exit code.
@@ -70,11 +70,11 @@ def main(
     """
     args = build_parser().parse_args(argv)
     try:
-        with httpx.Client(base_url=args.url, timeout=10, transport=transport) as client:
+        with httpx2.Client(base_url=args.url, timeout=10, transport=transport) as client:
             _dispatch(client, args)
-    except httpx.HTTPStatusError as error:
+    except httpx2.HTTPStatusError as error:
         return _fail(f"{error.response.status_code} from {error.request.url}")
-    except httpx.TransportError as error:
+    except httpx2.TransportError as error:
         return _fail(f"cannot reach {args.url}: {error}")
     return 0
 
