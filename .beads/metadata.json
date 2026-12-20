@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "docker_postgres_demo",
+  "project_id": "a7bd2594-4613-49aa-9945-60686fcd80de"
+}

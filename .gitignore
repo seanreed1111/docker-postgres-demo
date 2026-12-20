@@ -1,0 +1,310 @@
+# =============================================================================
+# Python project .gitignore: baseline template
+# Source: ~/.claude/templates/gitignore/python.gitignore
+# Built 2026-12-20 from github/gitignore (Python, Global/macOS, Windows, Linux,
+# VisualStudioCode, JetBrains, Vim, Emacs), then hardened:
+#   - build/venv folders anchored to the repo root (/build/, /lib/, /env/ ...)
+#     so they never hide a package such as src/<pkg>/lib/
+#   - patterns that hide real source dropped (Vim `tags`, JetBrains `out/`,
+#     `*.pot` translation templates)
+#   - secrets, WSL, uv/hatch, AI-tool and notebook entries added
+# Always committed (never ignore): uv.lock, .python-version, pyproject.toml,
+#   .env.example, .vscode/settings.json, tests.
+# Project-specific entries go at the END, under their own heading.
+# =============================================================================
+
+
+# ---- Bytecode, C extensions -------------------------------------------------
+__pycache__/
+*.py[codz]
+*$py.class
+*.so
+*.pyd
+cython_debug/
+
+
+# ---- Build and packaging output (root-anchored) -----------------------------
+/build/
+/dist/
+/sdist/
+/wheels/
+/downloads/
+/eggs/
+/.eggs/
+/develop-eggs/
+/parts/
+/var/
+/lib/
+/lib64/
+/share/python-wheels/
+/target/
+/.pybuilder/
+*.egg-info/
+*.egg
+.installed.cfg
+.Python
+MANIFEST
+# PyInstaller
+*.manifest
+*.spec
+# pip
+pip-log.txt
+pip-delete-this-directory.txt
+pip-wheel-metadata/
+
+
+# ---- Virtual environments ---------------------------------------------------
+.venv
+/venv/
+/env/
+/ENV/
+/env.bak/
+/venv.bak/
+.pdm-python
+.pdm-build/
+__pypackages__/
+.pixi/*
+!.pixi/config.toml
+conda-meta/
+# uv: commit uv.lock and .python-version (do NOT add them here)
+# hatch: environments live outside the repo by default
+.hatch/
+
+
+# ---- Test, coverage, type-check and lint caches -----------------------------
+.pytest_cache/
+.hypothesis/
+.tox/
+.nox/
+.cache
+/cover/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+nosetests.xml
+junit*.xml
+*.cover
+*.py.cover
+*.lcov
+.benchmarks/
+.ruff_cache/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.pytype/
+.pyright/
+.import_linter_cache/
+*.prof
+*.lprof
+
+
+# ---- Docs -------------------------------------------------------------------
+docs/_build/
+/site
+
+
+# ---- Jupyter, IPython, marimo, Streamlit ------------------------------------
+.ipynb_checkpoints
+profile_default/
+ipython_config.py
+marimo/_static/
+marimo/_lsp/
+__marimo__/
+.streamlit/secrets.toml
+
+
+# ---- Frameworks and services ------------------------------------------------
+# Django
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+db.sqlite3-wal
+db.sqlite3-shm
+# Flask
+/instance/
+.webassets-cache
+# Scrapy
+.scrapy
+# Celery
+celerybeat-schedule*
+celerybeat.pid
+# Redis / RabbitMQ / ActiveMQ local data
+*.rdb
+*.aof
+mnesia/
+rabbitmq/
+rabbitmq-data/
+activemq-data/
+# SageMath
+*.sage.py
+# Translations (compiled only; *.pot templates are source and stay committed)
+*.mo
+# Spyder / Rope / Abstra / Code Runner
+.spyderproject
+.spyproject
+.ropeproject
+.abstra/
+tempCodeRunnerFile.py
+# Frontend tooling sometimes used alongside Python
+node_modules/
+
+
+# ---- Secrets and local configuration ----------------------------------------
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+.envrc
+.pypirc
+.netrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+id_ecdsa*
+credentials.json
+service-account*.json
+client_secret*.json
+secrets.toml
+.secrets/
+*.secret
+*.secrets
+http-client.private.env.json
+
+
+# ---- AI coding tools (personal, machine-local files) ------------------------
+.claude/settings.local.json
+CLAUDE.local.md
+
+
+# ---- Logs, temp and backup files --------------------------------------------
+*.log
+/logs/
+*.pid
+nohup.out
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+
+
+# ---- Editors: VS Code -------------------------------------------------------
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/*.code-snippets
+.history/
+*.vsix
+
+
+# ---- Editors: JetBrains (keep shared run configs, ignore per-user state) -----
+.idea/**/workspace.xml
+.idea/**/tasks.xml
+.idea/**/usage.statistics.xml
+.idea/**/dictionaries
+.idea/**/shelf
+.idea/**/aws.xml
+.idea/**/contentModel.xml
+.idea/**/dataSources/
+.idea/**/dataSources.ids
+.idea/**/dataSources.local.xml
+.idea/**/sqlDataSources.xml
+.idea/**/dynamic.xml
+.idea/**/uiDesigner.xml
+.idea/**/dbnavigator.xml
+.idea/**/libraries
+.idea/caches/
+.idea/httpRequests
+.idea/sonarlint/
+.idea/copilot*
+*.iws
+.idea_modules/
+
+
+# ---- Editors: Vim, Emacs, Sublime -------------------------------------------
+[._]*.s[a-v][a-z]
+!*.svg
+[._]*.sw[a-p]
+[._]s[a-rt-v][a-z]
+[._]ss[a-gi-z]
+[._]sw[a-p]
+[._]*.un~
+Session.vim
+Sessionx.vim
+.netrwhist
+*~
+\#*\#
+.\#*
+*.elc
+auto-save-list
+tramp
+*_flymake.*
+flycheck_*.el
+.projectile
+*.sublime-workspace
+
+
+# ---- OS: macOS --------------------------------------------------------------
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+__MACOSX/
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+.apdisk
+
+
+# ---- OS: Windows and WSL ----------------------------------------------------
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.stackdump
+*.lnk
+# Files copied into WSL from Windows downloads get a Zone.Identifier twin
+*:Zone.Identifier
+*Zone.Identifier
+
+
+# ---- OS: Linux --------------------------------------------------------------
+.fuse_hidden*
+.directory
+.Trash/
+.Trash-*
+.nfs*
+
+
+# =============================================================================
+# Project-specific entries below this line (tools such as `bd init` append here)
+# =============================================================================
+
+# --- docker compose: local settings and secrets (never committed) ---
+.env
+secrets/
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+.beads/proxieddb/
+*.gate.lock*
