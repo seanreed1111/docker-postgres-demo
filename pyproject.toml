@@ -10,12 +10,13 @@ requires-python = ">=3.12"
 dependencies = [
     "asyncpg>=0.32.0",
     "fastapi>=0.168.3",
+    "httpx>=0.29.0",
     "pydantic-settings>=2.16.4",
     "uvicorn>=0.58.0",
 ]
 
 [project.scripts]
-todo-api = "todo_api:main"
+todo-api = "todo_api.cli:main"
 
 [build-system]
 requires = ["hatchling"]
@@ -23,7 +24,6 @@ build-backend = "hatchling.build"
 
 [dependency-groups]
 dev = [
-    "httpx>=0.29.0",
     "httpx2>=2.18.1",
     "pytest>=9.2.0",
     "ruff>=0.17.8",
